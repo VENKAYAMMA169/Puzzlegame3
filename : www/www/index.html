@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>తెలుగు స్లైడింగ్ పజిల్</title>
+  <style>
+    * { box-sizing: border-box; font-family: sans-serif; user-select: none; }
+    body {
+      margin: 0; background: #121212; color: #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 100vh; padding-bottom: 70px;
+    }
+    h2 { margin: 10px 0; color: #ffd700; }
+    .stats { display: flex; gap: 20px; margin-bottom: 15px; font-size: 18px; }
+    .board {
+      display: grid; grid-template-columns: repeat(3, 95px); grid-template-rows: repeat(3, 95px);
+      gap: 8px; background: #222; padding: 10px; border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+    }
+    .tile {
+      background: linear-gradient(135deg, #ff6b6b, #ee5253);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; font-weight: bold; border-radius: 10px; cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .tile.empty { background: #1a1a1a; cursor: default; }
+    button {
+      margin-top: 20px; padding: 12px 24px; font-size: 16px; font-weight: bold;
+      background: #2ed573; color: #000; border: none; border-radius: 8px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>🧩 తెలుగు స్లైడింగ్ పజిల్</h2>
+  <div class="stats">
+    <span>కదలికలు (Moves): <b id="moves">0</b></span>
+  </div>
+  <div class="board" id="board"></div>
+  <button onclick="shuffleBoard()">కొత్త ఆట (New Game)</button>
+
+  <script>
+    let tiles = ['అ', 'ఆ', 'ఇ', 'ఈ', 'ఉ', 'ఊ', 'ఋ', 'ఎ', ''];
+    let moves = 0;
+
+    function renderBoard() {
+      const board = document.getElementById('board');
+      board.innerHTML = '';
+      tiles.forEach((val, idx) => {
+        const div = document.createElement('div');
+        div.className = val === '' ? 'tile empty' : 'tile';
+        div.textContent = val;
+        div.onclick = () => moveTile(idx);
+        board.appendChild(div);
+      });
+      document.getElementById('moves').textContent = moves;
+    }
+
+    function moveTile(idx) {
+      const emptyIdx = tiles.indexOf('');
+      const validMoves = [emptyIdx - 1, emptyIdx + 1, emptyIdx - 3, emptyIdx + 3];
+      if (validMoves.includes(idx) && !(emptyIdx % 3 === 0 && idx % 3 === 2) && !(emptyIdx % 3 === 2 && idx % 3 === 0)) {
+        [tiles[emptyIdx], tiles[idx]] = [tiles[idx], tiles[emptyIdx]];
+        moves++;
+        renderBoard();
+        checkWin();
+      }
+    }
+
+    function shuffleBoard() {
+      moves = 0;
+      for (let i = 0; i < 100; i++) {
+        const emptyIdx = tiles.indexOf('');
+        const neighbors = [emptyIdx - 1, emptyIdx + 1, emptyIdx - 3, emptyIdx + 3].filter(n => n >= 0 && n < 9);
+        const rand = neighbors[Math.floor(Math.random() * neighbors.length)];
+        [tiles[emptyIdx], tiles[rand]] = [tiles[rand], tiles[emptyIdx]];
+      }
+      renderBoard();
+      showInterstitialAd();
+    }
+
+    function checkWin() {
+      const winState = ['అ', 'ఆ', 'ఇ', 'ఈ', 'ఉ', 'ఊ', 'ఋ', 'ఎ', ''];
+      if (JSON.stringify(tiles) === JSON.stringify(winState) && moves > 0) {
+        setTimeout(() => {
+          alert('అభినందనలు! మీరు ' + moves + ' కదలికలలో గెలిచారు!');
+          showInterstitialAd();
+        }, 200);
+      }
+    }
+
+    // AdMob Integration (Capacitor)
+    document.addEventListener('deviceready', async () => {
+      if (window.Capacitor && window.Capacitor.Plugins.AdMob) {
+        const { AdMob } = window.Capacitor.Plugins;
+        await AdMob.initialize();
+        await AdMob.showBanner({
+          adId: 'ca-app-pub-3940256099942544/6300978111', // మీ Banner Ad Unit ID ఇక్కడ ఇవ్వండి
+          adSize: 'BANNER',
+          position: 'BOTTOM_CENTER'
+        });
+      }
+    });
+
+    async function showInterstitialAd() {
+      if (window.Capacitor && window.Capacitor.Plugins.AdMob) {
+        const { AdMob } = window.Capacitor.Plugins;
+        await AdMob.prepareInterstitial({
+          adId: 'ca-app-pub-3940256099942544/1033173712' // మీ Interstitial Ad Unit ID ఇక్కడ ఇవ్వండి
+        });
+        await AdMob.showInterstitial();
+      }
+    }
+
+    shuffleBoard();
+  </script>
+</body>
+</html>
