@@ -1,0 +1,11 @@
+{
+  "name": "puzzlegame3",
+  "version": "1.0.0",
+  "description": "Telugu Sliding Puzzle Game",
+  "dependencies": {
+    "@capacitor-community/admob": "^6.0.0",
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  }
+}
